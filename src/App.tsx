@@ -28,14 +28,37 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Netlify will handle the form submission automatically
-    setIsSubmitted(true);
-    // Show download page after a brief delay
-    setTimeout(() => {
-      setShowDownloadPage(true);
-    }, 2000);
+    
+    try {
+      // Replace this URL with your Google Apps Script web app URL
+      const scriptUrl = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+      
+      const formData = new FormData();
+      formData.append('email', email);
+      formData.append('company', company);
+      formData.append('industry', industry);
+      
+      const response = await fetch(scriptUrl, {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (response.ok) {
+        setIsSubmitted(true);
+        // Show download page after a brief delay
+        setTimeout(() => {
+          setShowDownloadPage(true);
+        }, 2000);
+      } else {
+        console.error('Form submission failed');
+        alert('There was an error submitting the form. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      alert('There was an error submitting the form. Please try again.');
+    }
   };
 
   const scrollToSignup = () => {
@@ -401,12 +424,15 @@ function App() {
           {/* Problem Section */}
           <section className="py-20 bg-gray-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-4">
+                <span className="inline-block px-4 py-2 bg-red-100 text-red-700 text-xs font-bold rounded-full tracking-widest mb-4">PROBLEM</span>
+              </div>
               <div className="text-center mb-16">
                 <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  The Tender Discovery Problem
+                  Bid deadlines stressing you out? 😩
                 </h2>
                 <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                  SMEs and service providers across the Middle East are losing millions in opportunities due to fragmented tender sources.
+                  Imagine instantly knowing about every relevant high-value tender opportunity in the Middle East, right when it drops. No more endless searching, missed deadlines, or lost bids.
                 </p>
               </div>
               <div className="grid md:grid-cols-3 gap-8">
@@ -414,27 +440,27 @@ function App() {
                   <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-6">
                     <Clock className="w-6 h-6 text-red-600" />
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Hours of Manual Monitoring</h3>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Missed Deadlines</h3>
                   <p className="text-gray-600">
-                    Business owners waste 10+ hours weekly checking government portals, company websites, and tender platforms manually.
+                    Ever found the perfect tender... after the deadline? Stop losing bids because you heard too late.
                   </p>
                 </div>
                 <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
                   <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-6">
                     <Search className="w-6 h-6 text-orange-600" />
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Fragmented Sources</h3>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Endless Searching</h3>
                   <p className="text-gray-600">
-                    Tenders are scattered across 15+ different platforms, government sites, and private portals with no unified search.
+                    Tired of checking dozens of portals and emails every day? Let AI do the searching for you.
                   </p>
                 </div>
                 <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
                   <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-6">
                     <TrendingUp className="w-6 h-6 text-red-600" />
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Missed Opportunities</h3>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Lost Revenue</h3>
                   <p className="text-gray-600">
-                    Companies discover relevant tenders too late, missing submission deadlines and losing potential revenue.
+                    Missing out on high-value opportunities? Never let a lucrative tender slip through the cracks again.
                   </p>
                 </div>
               </div>
@@ -444,53 +470,43 @@ function App() {
           {/* Solution Benefits */}
           <section className="py-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-4">
+                <span className="inline-block px-4 py-2 bg-green-100 text-green-700 text-xs font-bold rounded-full tracking-widest mb-4">SOLUTION</span>
+              </div>
               <div className="text-center mb-16">
                 <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  One Platform, All Opportunities
+                  Spend less time searching and more time winning.
                 </h2>
                 <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                  TenderScope aggregates, filters, and alerts you to relevant tender opportunities across the Middle East.
+                  TenderScope uses AI to monitor, filter, and alert you to the perfect opportunities for your business.
                 </p>
               </div>
-              <div className="grid lg:grid-cols-4 gap-8">
+              <div className="grid lg:grid-cols-3 gap-8">
                 <div className="text-center group">
                   <div className="w-16 h-16 bg-gradient-to-r from-blue-600 to-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-200">
                     <Bell className="w-8 h-8 text-white" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Instant Alerts</h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">Never Miss a Deadline</h3>
                   <p className="text-gray-600 leading-relaxed">
-                    Get notified the moment relevant tenders are published. Set up custom filters by industry, location, 
-                    contract value, and keywords to never miss an opportunity.
+                    Get real-time alerts the moment a relevant tender is published, so you always have time to prepare and submit your best bid.
                   </p>
                 </div>
                 <div className="text-center group">
                   <div className="w-16 h-16 bg-gradient-to-r from-green-600 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-200">
-                    <MessageCircle className="w-8 h-8 text-white" />
+                    <Search className="w-8 h-8 text-white" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">WhatsApp Alerts</h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">No More Manual Searching</h3>
                   <p className="text-gray-600 leading-relaxed">
-                    Receive instant tender notifications directly on WhatsApp. Get key details, deadlines, and direct links 
-                    to opportunities sent straight to your phone for immediate action.
-                  </p>
-                </div>
-                <div className="text-center group">
-                  <div className="w-16 h-16 bg-gradient-to-r from-teal-600 to-cyan-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-200">
-                    <MapPin className="w-8 h-8 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Regional Coverage</h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    Comprehensive monitoring across UAE, Saudi Arabia, Qatar, Kuwait, Oman, and Bahrain. 
-                    All major government and private sector sources in one dashboard.
+                    Our AI scans every source for you, surfacing only the tenders that match your business—so you can focus on strategy, not admin.
                   </p>
                 </div>
                 <div className="text-center group">
                   <div className="w-16 h-16 bg-gradient-to-r from-orange-600 to-red-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-200">
-                    <Zap className="w-8 h-8 text-white" />
+                    <TrendingUp className="w-8 h-8 text-white" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Save 90% Time</h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">Capture Every Opportunity</h3>
                   <p className="text-gray-600 leading-relaxed">
-                    Transform 10+ hours of weekly manual searching into 10 minutes of reviewing qualified opportunities. 
-                    Focus on winning bids, not finding them.
+                    Instantly discover high-value tenders as soon as they're live—so you never lose out on revenue again.
                   </p>
                 </div>
               </div>
@@ -500,6 +516,9 @@ function App() {
           {/* How It Works */}
           <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-4">
+                <span className="inline-block px-4 py-2 bg-blue-100 text-blue-700 text-xs font-bold rounded-full tracking-widest mb-4">PRODUCT</span>
+              </div>
               <div className="text-center mb-16">
                 <h2 className="text-3xl font-bold text-gray-900 mb-4">
                   How TenderScope Works
@@ -670,13 +689,11 @@ function App() {
                 Be among the first to access TenderScope and gain a competitive advantage in the Middle East tender market.
               </p>
               
-              <form onSubmit={handleSubmit} className="max-w-md mx-auto" name="early-access" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-                <input type="hidden" name="form-name" value="early-access" />
-                <p className="hidden">
-                  <label>
-                    Don't fill this out if you're human: <input name="bot-field" />
-                  </label>
-                </p>
+              {/* Early Access Form - connected to Google Sheets via Apps Script */}
+              <form 
+                onSubmit={handleSubmit} 
+                className="max-w-md mx-auto"
+              >
                 <div className="space-y-4">
                   <input
                     type="email"
