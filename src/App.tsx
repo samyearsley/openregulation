@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight, Bell, Search, Target, Zap, Clock, MapPin, Building2, Cpu, FileText, CheckCircle, TrendingUp, Shield, Users, AlertCircle, DollarSign, Calendar, Filter, BarChart3, PieChart, LineChart, MessageCircle, Download, Star } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 
 function App() {
   const [email, setEmail] = useState('');
@@ -13,6 +14,7 @@ function App() {
     newToday: 23,
     preQualified: 156
   });
+  const [flashingIndexes, setFlashingIndexes] = useState<number[]>([]);
 
   // Simulate live updates
   useEffect(() => {
@@ -25,6 +27,16 @@ function App() {
       }));
     }, 5000);
 
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // Randomly pick 2-3 bars to flash red
+      const allIndexes = Array.from({ length: 12 }, (_, i) => i);
+      const shuffled = allIndexes.sort(() => 0.5 - Math.random());
+      setFlashingIndexes(shuffled.slice(0, 3));
+    }, 1800);
     return () => clearInterval(interval);
   }, []);
 
@@ -112,8 +124,15 @@ function App() {
   );
 
   const SaudiFlag = () => (
-    <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-white shadow-sm bg-green-600 flex items-center justify-center">
-      <div className="text-white text-xs font-bold">🗡️</div>
+    <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-white shadow-sm bg-green-700 flex items-center justify-center relative">
+      {/* Sword */}
+      <div className="absolute bottom-2 left-2 right-2 h-1 bg-white rounded-full" style={{ width: '60%', left: '20%' }}></div>
+      {/* Arabic script (simplified as white lines) */}
+      <div className="absolute top-2 left-2 right-2 flex flex-col gap-0.5 items-center" style={{ width: '60%', left: '20%' }}>
+        <div className="w-4 h-0.5 bg-white rounded"></div>
+        <div className="w-3 h-0.5 bg-white rounded"></div>
+        <div className="w-2 h-0.5 bg-white rounded"></div>
+      </div>
     </div>
   );
 
@@ -161,8 +180,39 @@ function App() {
     </div>
   );
 
+  // Replace the static dashboard with a dynamic, animated pipeline
+  const sampleOpportunities = [
+    { id: 1, title: 'IT Infrastructure Upgrade', value: '$1.2M', location: 'Manama', ministry: 'Ministry of Transportation' },
+    { id: 2, title: 'Hospital Cleaning Services', value: '$400K', location: 'Riffa', ministry: 'Ministry of Health' },
+    { id: 3, title: 'School Bus Fleet', value: '$2.1M', location: 'Isa Town', ministry: 'Ministry of Education' },
+    { id: 4, title: 'Airport Security Systems', value: '$950K', location: 'Muharraq', ministry: 'Ministry of Interior' },
+    { id: 5, title: 'Smart Meter Rollout', value: '$3.5M', location: 'Manama', ministry: 'Ministry of Electricity & Water' },
+    { id: 6, title: 'Road Maintenance', value: '$800K', location: 'Sitra', ministry: 'Ministry of Works' },
+    { id: 7, title: 'Digital Marketing Campaign', value: '$120K', location: 'Manama', ministry: 'Ministry of Tourism' },
+    { id: 8, title: 'Medical Equipment Supply', value: '$2.7M', location: 'Riffa', ministry: 'Ministry of Health' },
+    { id: 9, title: 'Port Expansion Feasibility', value: '$1.8M', location: 'Hidd', ministry: 'Ministry of Transportation' },
+    { id: 10, title: 'University Cafeteria Services', value: '$300K', location: 'Isa Town', ministry: 'Ministry of Education' },
+  ];
+  const [visibleOpportunities, setVisibleOpportunities] = useState(sampleOpportunities.slice(0, 3));
+  const [opportunityIndex, setOpportunityIndex] = useState(3);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setVisibleOpportunities(prev => {
+        // If the new card is already in the list, skip (avoid duplicate keys)
+        const nextCard = sampleOpportunities[opportunityIndex % sampleOpportunities.length];
+        if (prev.find(o => o.id === nextCard.id)) {
+          return prev;
+        }
+        // Add new card to the front, remove the last
+        return [nextCard, ...prev].slice(0, 3);
+      });
+      setOpportunityIndex(i => i + 1);
+    }, 2500);
+    return () => clearInterval(interval);
+  }, [opportunityIndex]);
+
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-neutral-900 text-white">
       {showDownloadPage ? (
         // Download Page
         <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-center justify-center">
@@ -179,23 +229,6 @@ function App() {
               <p className="text-lg text-gray-600 mb-8">
                 You're now on our early access list. We'll notify you as soon as TenderScope launches.
               </p>
-              
-              <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-6 mb-8">
-                <div className="flex items-center justify-center mb-4">
-                  <Download className="w-8 h-8 text-white mr-3" />
-                  <h2 className="text-xl font-bold text-white">Your Free Report is Ready!</h2>
-                </div>
-                <p className="text-purple-100 mb-6">
-                  Download your exclusive Bahrain 2024-2025 Bid Market Report with comprehensive pricing insights and market analysis.
-                </p>
-                <button
-                  onClick={handleDownloadReport}
-                  className="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold hover:bg-purple-50 transition-all duration-200 transform hover:scale-105 shadow-lg flex items-center justify-center mx-auto"
-                >
-                  <Download className="w-5 h-5 mr-2" />
-                  Download Report (PDF)
-                </button>
-              </div>
               
               <div className="space-y-4 text-sm text-gray-500">
                 <p>📧 We've sent a copy to your email: <span className="font-medium text-gray-700">{email}</span></p>
@@ -239,72 +272,30 @@ function App() {
       ) : (
         // Main Landing Page Content
         <>
-          {/* Market Report Banner */}
-          <div className="relative bg-gradient-to-r from-purple-600 via-pink-600 to-red-600 text-white py-4 px-4 shadow-lg z-50">
-            <div className="max-w-7xl mx-auto">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4 flex-1">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                      <Download className="w-5 h-5 text-white" />
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <Star className="w-4 h-4 text-yellow-300 fill-current" />
-                      <span className="text-sm font-medium bg-white/20 px-2 py-1 rounded-full">FREE REPORT</span>
-                    </div>
-                  </div>
-                  <div className="hidden sm:block">
-                    <h3 className="font-bold text-lg">Bahrain 2024-2025 Bid Market Report</h3>
-                    <p className="text-purple-100 text-sm">Comprehensive pricing insights & market analysis to help you price smarter and win more contracts</p>
-                  </div>
-                  <div className="sm:hidden">
-                    <h3 className="font-bold text-base">Free Bahrain Market Report</h3>
-                    <p className="text-purple-100 text-xs">Price smarter, win more contracts</p>
-                  </div>
-                </div>
-                <div className="flex items-center">
-                  <button
-                    onClick={handleReportDownload}
-                    className="bg-white text-purple-600 px-6 py-2 rounded-lg font-semibold hover:bg-purple-50 transition-all duration-200 transform hover:scale-105 shadow-lg flex items-center space-x-2"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span className="hidden sm:inline">Get Free Report</span>
-                    <span className="sm:hidden">Get Report</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-            
-            {/* Animated background elements */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              <div className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full animate-pulse"></div>
-              <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-white/10 rounded-full animate-pulse delay-1000"></div>
-            </div>
-          </div>
-
           {/* Header */}
-          <header className="border-b border-blue-100 bg-gradient-to-b from-blue-50 to-white/80 backdrop-blur-md sticky top-0 z-40">
+          <header className="bg-neutral-900 sticky top-0 z-40">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex justify-between items-center py-4">
                 <div className="flex items-center space-x-2">
                   <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-teal-600 rounded-lg flex items-center justify-center">
                     <Target className="w-5 h-5 text-white" />
                   </div>
-                  <span className="text-xl font-bold text-gray-900">TenderScope</span>
+                  <span className="text-xl font-bold text-white">TenderScope</span>
                 </div>
                 <button 
                   onClick={scrollToSignup}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                  className="px-6 py-3 bg-red-600 text-white font-semibold rounded-lg shadow hover:bg-red-700 transition-all duration-150 ml-2 disabled:opacity-60"
+                  style={{ borderRadius: '12px', boxShadow: '0 2px 8px 0 rgba(255,0,0,0.10)' }}
                 >
-                  Join Early Access
+                  Join the beta
                 </button>
               </div>
             </div>
           </header>
 
           {/* Hero Section */}
-          <section className="relative overflow-hidden bg-gradient-to-b from-blue-50 to-white py-12 sm:py-16">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-100/20 to-teal-100/20"></div>
+          <section className="relative overflow-hidden bg-neutral-900 py-12 sm:py-16">
+            <div className="absolute inset-0 bg-gradient-to-r from-neutral-900/80 to-neutral-900/90"></div>
             <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center">
                 {/* GCC Countries Coverage - Moved above title with reduced spacing */}
@@ -338,445 +329,279 @@ function App() {
                   </div>
                 </div>
 
-                <h1 className="text-4xl sm:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-                  Win More Contracts,
-                  <span className="bg-gradient-to-r from-blue-600 to-teal-600 bg-clip-text text-transparent"> Grow Your Revenue</span>
+                <h1 className="text-4xl sm:text-6xl font-bold text-white mb-6 leading-tight">
+                  Your daily list of Middle East tenders
                 </h1>
-                <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-                  The AI-powered tender monitoring & management platform built for Middle East businesses. 
-                  Discover high-value opportunities, get instant alerts, and let AI help you win more contracts.
+                <p className="text-xl text-neutral-300 mb-8 max-w-3xl mx-auto leading-relaxed">
+                  Tenderscope is an AI agent that automatically monitors and then alerts you to relevant opportunities in the Middle East.
                 </p>
-                
-                {/* Live Tender Statistics Dashboard */}
-                <div className="bg-white/80 backdrop-blur-sm border border-gray-200 rounded-2xl p-8 mb-12 max-w-5xl mx-auto shadow-xl">
-                  <div className="flex items-center justify-center mb-6">
-                    <div className="flex items-center space-x-2 text-green-600">
-                      <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-sm font-semibold">LIVE TENDER PIPELINE</span>
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div className="text-center">
-                      <div className="flex items-center justify-center mb-2">
-                        <FileText className="w-5 h-5 text-blue-600 mr-2" />
-                        <span className="text-sm font-medium text-gray-600">Active Tenders</span>
-                      </div>
-                      <div className="text-3xl font-bold text-gray-900">{liveStats.totalTenders.toLocaleString()}</div>
-                    </div>
-                    
-                    <div className="text-center">
-                      <div className="flex items-center justify-center mb-2">
-                        <DollarSign className="w-5 h-5 text-green-600 mr-2" />
-                        <span className="text-sm font-medium text-gray-600">Total Value</span>
-                      </div>
-                      <div className="text-3xl font-bold text-gray-900">${liveStats.totalValue.toFixed(1)}B</div>
-                    </div>
-                    
-                    <div className="text-center">
-                      <div className="flex items-center justify-center mb-2">
-                        <AlertCircle className="w-5 h-5 text-orange-600 mr-2" />
-                        <span className="text-sm font-medium text-gray-600">New Today</span>
-                      </div>
-                      <div className="text-3xl font-bold text-orange-600">+{liveStats.newToday}</div>
-                    </div>
-                    
-                    <div className="text-center">
-                      <div className="flex items-center justify-center mb-2">
-                        <CheckCircle className="w-5 h-5 text-teal-600 mr-2" />
-                        <span className="text-sm font-medium text-gray-600">Pre-Qualified</span>
-                      </div>
-                      <div className="text-3xl font-bold text-teal-600">{liveStats.preQualified}</div>
-                    </div>
-                  </div>
-                  
-                  {/* Industry Breakdown */}
-                  <div className="mt-8 pt-6 border-t border-gray-200">
-                    <div className="text-sm font-medium text-gray-600 mb-4 text-center">TOP INDUSTRIES THIS WEEK</div>
-                    <div className="flex flex-wrap justify-center gap-3">
-                      <div className="flex items-center space-x-2 bg-blue-50 px-3 py-2 rounded-full">
-                        <Building2 className="w-4 h-4 text-blue-600" />
-                        <span className="text-sm font-medium text-blue-700">Construction (342)</span>
-                      </div>
-                      <div className="flex items-center space-x-2 bg-green-50 px-3 py-2 rounded-full">
-                        <Zap className="w-4 h-4 text-green-600" />
-                        <span className="text-sm font-medium text-green-700">IT Services (189)</span>
-                      </div>
-                      <div className="flex items-center space-x-2 bg-orange-50 px-3 py-2 rounded-full">
-                        <MapPin className="w-4 h-4 text-orange-600" />
-                        <span className="text-sm font-medium text-orange-700">Logistics (156)</span>
-                      </div>
-                      <div className="flex items-center space-x-2 bg-purple-50 px-3 py-2 rounded-full">
-                        <Shield className="w-4 h-4 text-purple-600" />
-                        <span className="text-sm font-medium text-purple-700">Security (98)</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-center mb-12">
-                  <button 
-                    onClick={scrollToSignup}
-                    className="px-8 py-4 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center"
+                <div className="flex flex-col items-center justify-center mb-8 w-full max-w-md mx-auto">
+                  <form
+                    onSubmit={handleSubmit}
+                    className="flex w-full bg-black rounded-xl overflow-hidden border border-neutral-800 shadow-lg"
+                    style={{ boxShadow: '0 2px 8px 0 rgba(0,0,0,0.10)' }}
                   >
-                    Join Early Access
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </button>
+                    <input
+                      type="email"
+                      name="email"
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      placeholder="Enter your email"
+                      className="flex-1 px-4 py-3 bg-black text-white placeholder-gray-400 focus:outline-none"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSubmitted}
+                      className="px-6 py-3 bg-red-600 text-white font-semibold rounded-lg shadow hover:bg-red-700 transition-all duration-150 ml-2 disabled:opacity-60"
+                      style={{ borderRadius: '12px', boxShadow: '0 2px 8px 0 rgba(255,0,0,0.10)' }}
+                    >
+                      {isSubmitted ? 'Thanks!' : 'Join the beta'}
+                    </button>
+                  </form>
+                  <div className="text-sm text-gray-300 mt-2">First 100 sign-ups get a lifetime discount.</div>
                 </div>
-                <div className="flex items-center justify-center space-x-8 text-sm text-gray-500">
-                  <div className="flex items-center">
-                    <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                    Free during beta
+
+                {/* Live Tender Statistics Dashboard */}
+                <div className="bg-neutral-900/90 backdrop-blur-sm border border-neutral-800 rounded-2xl p-8 mb-12 max-w-2xl mx-auto shadow-xl">
+                  <div className="flex flex-col items-center mb-6">
+                    <div className="flex items-center space-x-2 text-red-500 mb-1">
+                      <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                      <span className="text-base font-semibold">Monitoring for tenders</span>
+                    </div>
+                    <div className="text-2xl font-bold text-white">23 live tenders matched for you</div>
                   </div>
-                  <div className="flex items-center">
-                    <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                    No credit card required
+                  <div className="space-y-4 transition-all duration-500 h-[288px] overflow-hidden relative">
+                    <AnimatePresence initial={false}>
+                      {visibleOpportunities.map((opp, idx) => (
+                        <motion.div
+                          key={opp.id}
+                          layout
+                          initial={idx === 0 ? { opacity: 0, y: -40 } : undefined}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 40 }}
+                          transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                          className="flex items-center justify-between bg-neutral-800 rounded-xl px-6 py-4 shadow border border-neutral-700 min-h-[88px]"
+                        >
+                          <div>
+                            <div className="text-lg font-semibold text-white">{opp.title}</div>
+                            <div className="text-sm text-gray-400">{opp.ministry} &middot; {opp.location}</div>
+                          </div>
+                          <div className="text-xl font-bold text-green-400">{opp.value}</div>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
                   </div>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* Problem Section */}
-          <section className="py-20 bg-gray-50">
+          {/* The Problem Section */}
+          <section className="py-20 bg-neutral-900 flex flex-col items-center justify-center">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-4">
-                <span className="inline-block px-4 py-2 bg-red-100 text-red-700 text-xs font-bold rounded-full tracking-widest mb-4">PROBLEM</span>
-              </div>
               <div className="text-center mb-16">
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  Bid deadlines stressing you out? 😩
+                <div className="inline-flex items-center px-4 py-2 border border-neutral-700 rounded-full text-sm font-semibold mb-4">
+                  <AlertCircle className="w-4 h-4 mr-2 text-red-400" />
+                  <span className="text-white">The Problem</span>
+                </div>
+                <h2 className="text-3xl font-bold text-white mb-4">
+                  Your next big win just passed you by.
                 </h2>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                  Imagine instantly knowing about every relevant high-value tender opportunity in the Middle East, right when it drops. No more endless searching, missed deadlines, or lost bids.
+                <p className="text-lg text-gray-300 max-w-2xl mx-auto">
+                  Tracking tenders across different portals and sources is time-consuming, frustrating, and often incomplete — leading to missed deals and wasted resources.
                 </p>
               </div>
-              <div className="grid md:grid-cols-3 gap-8">
-                <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                  <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-6">
-                    <Clock className="w-6 h-6 text-red-600" />
+              <div className="flex flex-col items-center justify-center w-full">
+                {/* All labels above visual */}
+                <div className="flex flex-row flex-wrap items-center justify-center gap-8 mb-8 w-full">
+                  <div className="flex items-center gap-3">
+                    <Clock className="w-6 h-6 text-red-400" />
+                    <span className="text-white font-semibold">Missed deadlines</span>
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Missed Deadlines</h3>
-                  <p className="text-gray-600">
-                    Ever found the perfect tender... after the deadline? Stop losing bids because you heard too late.
-                  </p>
+                  <div className="flex items-center gap-3">
+                    <AlertCircle className="w-6 h-6 text-red-400" />
+                    <span className="text-white font-semibold">Manual filtering</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <svg className="w-6 h-6 text-red-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+                    <span className="text-white font-semibold">Multiple portals</span>
+                  </div>
                 </div>
-                <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                  <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-6">
-                    <Search className="w-6 h-6 text-orange-600" />
+                <div className="flex flex-row items-center justify-center w-full">
+                  {/* Centered Visual (white, animated) */}
+                  <div className="relative flex flex-col items-center justify-center px-8">
+                    <div className="bg-neutral-900 p-8 rounded-2xl shadow-lg border border-gray-800 min-w-[420px] flex flex-col items-center">
+                      <div className="grid grid-cols-3 gap-4 mb-6 w-full">
+                        {/* 4 rows x 3 columns = 12 bars */}
+                        {Array.from({ length: 12 }).map((_, i) => (
+                          <div
+                            key={i}
+                            className={`h-4 rounded transition-all duration-300 ${flashingIndexes.includes(i) ? 'bg-red-500 animate-pulse' : 'bg-gray-200'}`}
+                          ></div>
+                        ))}
+                      </div>
+                      <div className="flex items-center justify-between text-sm text-gray-500 w-full">
+                        <span>Portal 1</span>
+                        <span>Portal 2</span>
+                        <span>Portal 3</span>
+                      </div>
+                    </div>
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Endless Searching</h3>
-                  <p className="text-gray-600">
-                    Tired of checking dozens of portals and emails every day? Let AI do the searching for you.
-                  </p>
-                </div>
-                <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                  <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-6">
-                    <TrendingUp className="w-6 h-6 text-red-600" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Lost Revenue</h3>
-                  <p className="text-gray-600">
-                    Missing out on high-value opportunities? Never let a lucrative tender slip through the cracks again.
-                  </p>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* Solution Benefits */}
-          <section className="py-20">
+          {/* The Solution Section */}
+          <section className="py-20 bg-neutral-900">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-4">
-                <span className="inline-block px-4 py-2 bg-green-100 text-green-700 text-xs font-bold rounded-full tracking-widest mb-4">SOLUTION</span>
-              </div>
               <div className="text-center mb-16">
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  Spend less time searching and more time winning.
+                <div className="inline-flex items-center px-4 py-2 border border-neutral-700 rounded-full text-sm font-semibold mb-4">
+                  <Zap className="w-4 h-4 mr-2 text-blue-400" />
+                  <span className="text-white">The solution</span>
+                </div>
+                <h2 className="text-3xl font-bold text-white mb-4">
+                  Your AI tender scout, working 24/7.
                 </h2>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                  TenderScope uses AI to monitor, filter, and alert you to the perfect opportunities for your business.
+                <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+                  An AI agent that learns your business and delivers perfectly matched tenders.
                 </p>
               </div>
-              <div className="grid lg:grid-cols-3 gap-8">
-                <div className="text-center group">
-                  <div className="w-16 h-16 bg-gradient-to-r from-blue-600 to-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-200">
-                    <Bell className="w-8 h-8 text-white" />
+              
+              <div className="grid md:grid-cols-2 gap-12 items-center">
+                {/* Solution Flow Visualization */}
+                <div className="space-y-6">
+                  <div className="flex items-start space-x-4">
+                    <div className="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-blue-400 font-bold text-sm">1</span>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-white mb-2">Learns your business profile.</h3>
+                      <p className="text-gray-400">AI understands your capabilities and preferences.</p>
+                    </div>
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Never Miss a Deadline</h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    Get real-time alerts the moment a relevant tender is published, so you always have time to prepare and submit your best bid.
-                  </p>
-                </div>
-                <div className="text-center group">
-                  <div className="w-16 h-16 bg-gradient-to-r from-green-600 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-200">
-                    <Search className="w-8 h-8 text-white" />
+                  
+                  <div className="flex items-start space-x-4">
+                    <div className="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-blue-400 font-bold text-sm">2</span>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-white mb-2">Monitors all tender boards continuously.</h3>
+                      <p className="text-gray-400">24/7 scanning across all GCC portals.</p>
+                    </div>
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">No More Manual Searching</h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    Our AI scans every source for you, surfacing only the tenders that match your business—so you can focus on strategy, not admin.
-                  </p>
-                </div>
-                <div className="text-center group">
-                  <div className="w-16 h-16 bg-gradient-to-r from-orange-600 to-red-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-200">
-                    <TrendingUp className="w-8 h-8 text-white" />
+                  
+                  <div className="flex items-start space-x-4">
+                    <div className="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-blue-400 font-bold text-sm">3</span>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-white mb-2">Sends only relevant matches — no noise.</h3>
+                      <p className="text-gray-400">Smart filtering ensures perfect matches.</p>
+                    </div>
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Capture Every Opportunity</h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    Instantly discover high-value tenders as soon as they're live—so you never lose out on revenue again.
-                  </p>
+                  
+                  <div className="flex items-start space-x-4">
+                    <div className="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-blue-400 font-bold text-sm">4</span>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-white mb-2">Instant alerts via email and WhatsApp.</h3>
+                      <p className="text-gray-400">Never miss an opportunity again.</p>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </section>
 
-          {/* How It Works */}
-          <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-4">
-                <span className="inline-block px-4 py-2 bg-blue-100 text-blue-700 text-xs font-bold rounded-full tracking-widest mb-4">PRODUCT</span>
-              </div>
-              <div className="text-center mb-16">
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  How TenderScope Works
-                </h2>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                  Our intelligent platform continuously monitors, filters, and delivers relevant opportunities to your inbox and WhatsApp.
-                </p>
-              </div>
-              <div className="grid md:grid-cols-3 gap-8 relative">
-                {/* Step 1 */}
+                {/* Mockup of the Solution */}
                 <div className="relative">
-                  <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-100 text-center h-full">
-                    <div className="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto mb-6 font-bold text-lg">
-                      1
+                  <div className="bg-gray-900 p-6 rounded-2xl border border-gray-800">
+                    {/* WhatsApp Mockup */}
+                    <div className="bg-green-600 rounded-t-xl p-3 mb-4">
+                      <div className="flex items-center space-x-2">
+                        <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                          <MessageCircle className="w-4 h-4 text-green-600" />
+                        </div>
+                        <span className="text-white font-medium">TenderScope AI</span>
+                      </div>
                     </div>
-                    <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                      <Search className="w-8 h-8 text-blue-600" />
+                    
+                    <div className="space-y-3">
+                      <div className="bg-green-900 p-3 rounded-lg max-w-xs">
+                        <div className="text-sm text-green-100 font-medium">🏗️ New Tender Match!</div>
+                        <div className="text-xs text-green-200 mt-1">Construction Project - $2.1M</div>
+                        <div className="text-xs text-green-300 mt-1">Deadline: 15 days</div>
+                      </div>
+                      
+                      <div className="bg-green-900 p-3 rounded-lg max-w-xs">
+                        <div className="text-sm text-green-100 font-medium">🔧 Perfect Match Found</div>
+                        <div className="text-xs text-green-200 mt-1">IT Infrastructure - $850K</div>
+                        <div className="text-xs text-green-300 mt-1">Deadline: 8 days</div>
+                      </div>
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-4">Continuous Monitoring</h3>
-                    <p className="text-gray-600">
-                      Our system scans 15+ tender sources across the Middle East 24/7, capturing new opportunities in real-time.
-                    </p>
                   </div>
-                  <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
-                    <ArrowRight className="w-8 h-8 text-gray-300" />
+                  
+                  {/* Floating Success Icons */}
+                  <div className="absolute -top-4 -left-4 w-12 h-12 bg-green-900 rounded-full flex items-center justify-center">
+                    <CheckCircle className="w-6 h-6 text-green-400" />
                   </div>
-                </div>
-
-                {/* Step 2 */}
-                <div className="relative">
-                  <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-100 text-center h-full">
-                    <div className="w-12 h-12 bg-teal-600 text-white rounded-full flex items-center justify-center mx-auto mb-6 font-bold text-lg">
-                      2
-                    </div>
-                    <div className="w-16 h-16 bg-teal-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                      <Target className="w-8 h-8 text-teal-600" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-4">Smart Matching</h3>
-                    <p className="text-gray-600">
-                      Advanced filters match tenders to your company profile, industry, location preferences, and contract size.
-                    </p>
+                  <div className="absolute -bottom-4 -right-4 w-12 h-12 bg-blue-900 rounded-full flex items-center justify-center">
+                    <Zap className="w-6 h-6 text-blue-400" />
                   </div>
-                  <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
-                    <ArrowRight className="w-8 h-8 text-gray-300" />
-                  </div>
-                </div>
-
-                {/* Step 3 */}
-                <div className="relative">
-                  <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-100 text-center h-full">
-                    <div className="w-12 h-12 bg-green-600 text-white rounded-full flex items-center justify-center mx-auto mb-6 font-bold text-lg">
-                      3
-                    </div>
-                    <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                      <MessageCircle className="w-8 h-8 text-green-600" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-4">WhatsApp & Email Alerts</h3>
-                    <p className="text-gray-600">
-                      Qualified opportunities are delivered via WhatsApp and email notifications with all key details and deadlines.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Market Analytics Feature Highlight */}
-          <section className="py-20 bg-gradient-to-r from-purple-600 to-pink-600 text-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-16">
-                <div className="inline-flex items-center px-4 py-2 bg-white/10 rounded-full text-sm font-medium mb-4">
-                  <BarChart3 className="w-4 h-4 mr-2" />
-                  Market Intelligence
-                </div>
-                <h2 className="text-3xl font-bold mb-4">
-                  Price Smarter, Win More
-                </h2>
-                <p className="text-xl text-purple-100 max-w-2xl mx-auto">
-                  Make data-driven decisions with comprehensive market analytics and competitive intelligence.
-                </p>
-              </div>
-              <div className="grid md:grid-cols-3 gap-8">
-                <div className="bg-white/10 backdrop-blur-sm p-8 rounded-xl border border-white/20">
-                  <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-6">
-                    <LineChart className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-3">Pricing Trends</h3>
-                  <p className="text-purple-100">
-                    Track historical pricing data across industries and regions to identify optimal pricing strategies and market positioning.
-                  </p>
-                </div>
-                <div className="bg-white/10 backdrop-blur-sm p-8 rounded-xl border border-white/20">
-                  <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-6">
-                    <PieChart className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-3">Competitor Analysis</h3>
-                  <p className="text-purple-100">
-                    Understand who's winning contracts in your sector, their pricing patterns, and identify market gaps and opportunities.
-                  </p>
-                </div>
-                <div className="bg-white/10 backdrop-blur-sm p-8 rounded-xl border border-white/20">
-                  <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-6">
-                    <TrendingUp className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-3">Win Rate Insights</h3>
-                  <p className="text-purple-100">
-                    Analyze success rates by tender type, client, and contract value to focus your efforts on the most winnable opportunities.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* AI Features Preview */}
-          <section className="py-20 bg-gradient-to-r from-blue-600 to-teal-600 text-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-16">
-                <div className="inline-flex items-center px-4 py-2 bg-white/10 rounded-full text-sm font-medium mb-4">
-                  <Cpu className="w-4 h-4 mr-2" />
-                  Coming Soon: AI-Powered Features
-                </div>
-                <h2 className="text-3xl font-bold mb-4">
-                  The Future of Tender Management
-                </h2>
-                <p className="text-xl text-blue-100 max-w-2xl mx-auto">
-                  Our AI assistant will revolutionize how you discover, analyze, and respond to tender opportunities.
-                </p>
-              </div>
-              <div className="grid md:grid-cols-3 gap-8">
-                <div className="bg-white/10 backdrop-blur-sm p-8 rounded-xl border border-white/20">
-                  <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-6">
-                    <Target className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-3">Auto-Matching</h3>
-                  <p className="text-blue-100">
-                    AI analyzes your company profile and past wins to automatically score and rank tender opportunities by fit.
-                  </p>
-                </div>
-                <div className="bg-white/10 backdrop-blur-sm p-8 rounded-xl border border-white/20">
-                  <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-6">
-                    <FileText className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-3">Smart Summaries</h3>
-                  <p className="text-blue-100">
-                    Get instant, plain-English summaries of complex tender documents with key requirements highlighted.
-                  </p>
-                </div>
-                <div className="bg-white/10 backdrop-blur-sm p-8 rounded-xl border border-white/20">
-                  <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-6">
-                    <Zap className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-3">Response Drafting</h3>
-                  <p className="text-blue-100">
-                    AI helps draft initial tender responses based on your company capabilities and past successful bids.
-                  </p>
                 </div>
               </div>
             </div>
           </section>
 
           {/* CTA Section */}
-          <section id="signup-section" className="py-20 bg-gray-50">
+          <section id="signup-section" className="py-20 bg-neutral-900">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              <h2 className="text-3xl font-bold text-white mb-4">
                 Join 500+ Companies Already Tracking Tenders
               </h2>
-              <p className="text-lg text-gray-600 mb-8">
+              <p className="text-lg text-gray-300 mb-8">
                 Be among the first to access TenderScope and gain a competitive advantage in the Middle East tender market.
               </p>
               
-              {/* Early Access Form - connected to Google Sheets via Apps Script */}
-              <form 
-                onSubmit={handleSubmit} 
-                className="max-w-md mx-auto"
-              >
-                <div className="space-y-4">
+              {/* Early Access Form - matching hero section style */}
+              <div className="flex flex-col items-center justify-center mb-8 w-full max-w-md mx-auto">
+                <form
+                  onSubmit={handleSubmit}
+                  className="flex w-full bg-black rounded-xl overflow-hidden border border-neutral-800 shadow-lg"
+                  style={{ boxShadow: '0 2px 8px 0 rgba(0,0,0,0.10)' }}
+                >
                   <input
                     type="email"
                     name="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Your email address"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                    onChange={e => setEmail(e.target.value)}
+                    placeholder="Enter your email"
+                    className="flex-1 px-4 py-3 bg-black text-white placeholder-gray-400 focus:outline-none"
                     required
                   />
-                  <input
-                    type="text"
-                    name="company"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder="Company name"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
-                    required
-                  />
-                  <select
-                    name="industry"
-                    value={industry}
-                    onChange={(e) => setIndustry(e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors bg-white"
-                    required
-                  >
-                    <option value="">Select your industry</option>
-                    <option value="construction">Construction & Engineering</option>
-                    <option value="logistics">Logistics & Transportation</option>
-                    <option value="cleaning">Cleaning & Maintenance</option>
-                    <option value="it">IT & Technology</option>
-                    <option value="fnb">Food & Beverage</option>
-                    <option value="consulting">Consulting Services</option>
-                    <option value="security">Security Services</option>
-                    <option value="other">Other</option>
-                  </select>
                   <button
                     type="submit"
                     disabled={isSubmitted}
-                    className="w-full px-8 py-4 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-6 py-3 bg-red-600 text-white font-semibold rounded-lg shadow hover:bg-red-700 transition-all duration-150 ml-2 disabled:opacity-60"
+                    style={{ borderRadius: '12px', boxShadow: '0 2px 8px 0 rgba(255,0,0,0.10)' }}
                   >
-                    {isSubmitted ? (
-                      <span className="flex items-center justify-center">
-                        <CheckCircle className="w-5 h-5 mr-2" />
-                        Thanks! We'll be in touch
-                      </span>
-                    ) : (
-                      <span className="flex items-center justify-center">
-                        Get Early Access
-                        <ArrowRight className="ml-2 w-5 h-5" />
-                      </span>
-                    )}
+                    {isSubmitted ? 'Thanks!' : 'Join the beta'}
                   </button>
-                </div>
-              </form>
+                </form>
+                <div className="text-sm text-gray-400 mt-2">First 100 sign-ups get a lifetime discount.</div>
+              </div>
               
-              <div className="mt-8 flex items-center justify-center space-x-8 text-sm text-gray-500">
+              <div className="mt-8 flex items-center justify-center space-x-8 text-sm text-gray-400">
                 <div className="flex items-center">
-                  <Shield className="w-4 h-4 text-green-500 mr-2" />
+                  <Shield className="w-4 h-4 text-green-400 mr-2" />
                   100% Secure
                 </div>
                 <div className="flex items-center">
-                  <Users className="w-4 h-4 text-green-500 mr-2" />
+                  <Users className="w-4 h-4 text-green-400 mr-2" />
                   500+ Companies
                 </div>
                 <div className="flex items-center">
-                  <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
+                  <CheckCircle className="w-4 h-4 text-green-400 mr-2" />
                   Free Beta Access
                 </div>
               </div>
@@ -784,7 +609,7 @@ function App() {
           </section>
 
           {/* Footer */}
-          <footer className="bg-gray-900 text-white py-12">
+          <footer className="bg-neutral-900 text-white py-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col md:flex-row justify-between items-center">
                 <div className="flex items-center space-x-2 mb-4 md:mb-0">
