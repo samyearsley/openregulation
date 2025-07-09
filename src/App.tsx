@@ -182,16 +182,16 @@ function App() {
 
   // Replace the static dashboard with a dynamic, animated pipeline
   const sampleOpportunities = [
-    { id: 1, title: 'IT Infrastructure Upgrade', value: '$1.2M', location: 'Manama', ministry: 'Ministry of Transportation' },
-    { id: 2, title: 'Hospital Cleaning Services', value: '$400K', location: 'Riffa', ministry: 'Ministry of Health' },
-    { id: 3, title: 'School Bus Fleet', value: '$2.1M', location: 'Isa Town', ministry: 'Ministry of Education' },
-    { id: 4, title: 'Airport Security Systems', value: '$950K', location: 'Muharraq', ministry: 'Ministry of Interior' },
-    { id: 5, title: 'Smart Meter Rollout', value: '$3.5M', location: 'Manama', ministry: 'Ministry of Electricity & Water' },
-    { id: 6, title: 'Road Maintenance', value: '$800K', location: 'Sitra', ministry: 'Ministry of Works' },
-    { id: 7, title: 'Digital Marketing Campaign', value: '$120K', location: 'Manama', ministry: 'Ministry of Tourism' },
-    { id: 8, title: 'Medical Equipment Supply', value: '$2.7M', location: 'Riffa', ministry: 'Ministry of Health' },
-    { id: 9, title: 'Port Expansion Feasibility', value: '$1.8M', location: 'Hidd', ministry: 'Ministry of Transportation' },
-    { id: 10, title: 'University Cafeteria Services', value: '$300K', location: 'Isa Town', ministry: 'Ministry of Education' },
+    { id: 1, title: 'IT Infrastructure Upgrade', value: '$1.2M', location: 'Riyadh', ministry: 'Ministry of Transportation', country: 'Saudi Arabia', expiryDate: '2024-08-15', contractDate: '2024-09-01' },
+    { id: 2, title: 'Hospital Cleaning Services', value: '$400K', location: 'Dubai', ministry: 'Ministry of Health', country: 'UAE', expiryDate: '2024-08-10', contractDate: '2024-08-25' },
+    { id: 3, title: 'School Bus Fleet', value: '$2.1M', location: 'Manama', ministry: 'Ministry of Education', country: 'Bahrain', expiryDate: '2024-08-20', contractDate: '2024-09-05' },
+    { id: 4, title: 'Airport Security Systems', value: '$950K', location: 'Jeddah', ministry: 'Ministry of Interior', country: 'Saudi Arabia', expiryDate: '2024-08-18', contractDate: '2024-09-02' },
+    { id: 5, title: 'Smart Meter Rollout', value: '$3.5M', location: 'Abu Dhabi', ministry: 'Ministry of Electricity & Water', country: 'UAE', expiryDate: '2024-08-22', contractDate: '2024-09-10' },
+    { id: 6, title: 'Road Maintenance', value: '$800K', location: 'Dammam', ministry: 'Ministry of Works', country: 'Saudi Arabia', expiryDate: '2024-08-12', contractDate: '2024-08-28' },
+    { id: 7, title: 'Digital Marketing Campaign', value: '$120K', location: 'Sharjah', ministry: 'Ministry of Tourism', country: 'UAE', expiryDate: '2024-08-25', contractDate: '2024-09-15' },
+    { id: 8, title: 'Medical Equipment Supply', value: '$2.7M', location: 'Muharraq', ministry: 'Ministry of Health', country: 'Bahrain', expiryDate: '2024-08-14', contractDate: '2024-08-30' },
+    { id: 9, title: 'Port Expansion Feasibility', value: '$1.8M', location: 'Jubail', ministry: 'Ministry of Transportation', country: 'Saudi Arabia', expiryDate: '2024-08-28', contractDate: '2024-09-20' },
+    { id: 10, title: 'University Cafeteria Services', value: '$300K', location: 'Ajman', ministry: 'Ministry of Education', country: 'UAE', expiryDate: '2024-08-30', contractDate: '2024-09-18' },
   ];
   const [visibleOpportunities, setVisibleOpportunities] = useState(sampleOpportunities.slice(0, 3));
   const [opportunityIndex, setOpportunityIndex] = useState(3);
@@ -212,7 +212,7 @@ function App() {
   }, [opportunityIndex]);
 
   return (
-    <div className="min-h-screen bg-neutral-900 text-white">
+    <div className="min-h-screen text-white" style={{ background: 'radial-gradient(at center bottom, rgb(55, 65, 81), rgb(17, 24, 39), rgb(0, 0, 0))' }}>
       {showDownloadPage ? (
         // Download Page
         <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-center justify-center">
@@ -273,7 +273,7 @@ function App() {
         // Main Landing Page Content
         <>
           {/* Header */}
-          <header className="bg-neutral-900 sticky top-0 z-40">
+          <header className="sticky top-0 z-40">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex justify-between items-center py-4">
                 <div className="flex items-center space-x-2">
@@ -294,8 +294,7 @@ function App() {
           </header>
 
           {/* Hero Section */}
-          <section className="relative overflow-hidden bg-neutral-900 py-12 sm:py-16">
-            <div className="absolute inset-0 bg-gradient-to-r from-neutral-900/80 to-neutral-900/90"></div>
+          <section className="relative overflow-hidden py-12 sm:py-16">
             <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center">
                 {/* GCC Countries Coverage - Moved above title with reduced spacing */}
@@ -381,13 +380,19 @@ function App() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: 40 }}
                           transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-                          className="flex items-center justify-between bg-neutral-800 rounded-xl px-6 py-4 shadow border border-neutral-700 min-h-[88px]"
+                          className="bg-neutral-800 rounded-xl px-6 py-4 shadow border border-neutral-700 min-h-[112px] flex flex-col justify-center"
                         >
-                          <div>
-                            <div className="text-lg font-semibold text-white">{opp.title}</div>
-                            <div className="text-sm text-gray-400">{opp.ministry} &middot; {opp.location}</div>
+                          <div className="flex items-center mb-2">
+                            {opp.country === 'Saudi Arabia' && <SaudiFlag />}
+                            {opp.country === 'UAE' && <UAEFlag />}
+                            {opp.country === 'Bahrain' && <BahrainFlag />}
+                            <span className="ml-2 text-sm text-gray-300 font-medium">{opp.country}</span>
                           </div>
-                          <div className="text-xl font-bold text-green-400">{opp.value}</div>
+                          <div className="text-lg font-semibold text-white mb-1 text-left">{opp.title}</div>
+                          <div className="text-sm text-gray-400 mb-1 text-left">{opp.ministry} &middot; {opp.location}</div>
+                          <div className="text-sm text-gray-400 mb-1 text-left">Contract Date: <span className="text-white">{opp.contractDate}</span></div>
+                          <div className="text-sm text-gray-400 mb-1 text-left">Expiry Date: <span className="text-white">{opp.expiryDate}</span></div>
+                          <div className="text-xl font-bold text-green-400 text-left mt-1">{opp.value}</div>
                         </motion.div>
                       ))}
                     </AnimatePresence>
@@ -398,7 +403,7 @@ function App() {
           </section>
 
           {/* The Problem Section */}
-          <section className="py-20 bg-neutral-900 flex flex-col items-center justify-center">
+          <section className="py-20 flex flex-col items-center justify-center">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-16">
                 <div className="inline-flex items-center px-4 py-2 border border-neutral-700 rounded-full text-sm font-semibold mb-4">
@@ -454,7 +459,7 @@ function App() {
           </section>
 
           {/* The Solution Section */}
-          <section className="py-20 bg-neutral-900">
+          <section className="py-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-16">
                 <div className="inline-flex items-center px-4 py-2 border border-neutral-700 rounded-full text-sm font-semibold mb-4">
@@ -465,88 +470,43 @@ function App() {
                   Your AI tender scout, working 24/7.
                 </h2>
                 <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-                  An AI agent that learns your business and delivers perfectly matched tenders.
+                  Our AI platform learns your business, then continuously scans all GCC tender boards 24/7. We only send relevant matches, instantly via email and WhatsApp, so you never miss an opportunity.
                 </p>
               </div>
-              
-              <div className="grid md:grid-cols-2 gap-12 items-center">
-                {/* Solution Flow Visualization */}
-                <div className="space-y-6">
-                  <div className="flex items-start space-x-4">
-                    <div className="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-blue-400 font-bold text-sm">1</span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-white mb-2">Learns your business profile.</h3>
-                      <p className="text-gray-400">AI understands your capabilities and preferences.</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start space-x-4">
-                    <div className="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-blue-400 font-bold text-sm">2</span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-white mb-2">Monitors all tender boards continuously.</h3>
-                      <p className="text-gray-400">24/7 scanning across all GCC portals.</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start space-x-4">
-                    <div className="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-blue-400 font-bold text-sm">3</span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-white mb-2">Sends only relevant matches — no noise.</h3>
-                      <p className="text-gray-400">Smart filtering ensures perfect matches.</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start space-x-4">
-                    <div className="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-blue-400 font-bold text-sm">4</span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-white mb-2">Instant alerts via email and WhatsApp.</h3>
-                      <p className="text-gray-400">Never miss an opportunity again.</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Mockup of the Solution */}
+              {/* Centered Solution Visual Only */}
+              <div className="flex justify-center items-center">
                 <div className="relative">
-                  <div className="bg-gray-900 p-6 rounded-2xl border border-gray-800">
-                    {/* WhatsApp Mockup */}
-                    <div className="bg-green-600 rounded-t-xl p-3 mb-4">
-                      <div className="flex items-center space-x-2">
-                        <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-                          <MessageCircle className="w-4 h-4 text-green-600" />
-                        </div>
-                        <span className="text-white font-medium">TenderScope AI</span>
+                  <div className="bg-gray-900 p-6 rounded-2xl border border-gray-800 w-[340px] max-w-full">
+                    {/* Inbox Notification Banner */}
+                    <div className="flex items-center bg-white/90 shadow-md rounded-full px-5 py-3 mb-4" style={{backdropFilter: 'blur(4px)'}}>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="28" height="28" className="mr-3"><g><path fill="#4285F4" d="M43.611 20.083 24 33.222 4.389 20.083A3.97 3.97 0 0 1 4 18.222V38a4 4 0 0 0 4 4h32a4 4 0 0 0 4-4V18.222c0 .662-.256 1.3-.389 1.861z"/><path fill="#34A853" d="M44 10.222V18.222c0 .662-.256 1.3-.389 1.861L24 33.222 4.389 20.083A3.97 3.97 0 0 1 4 18.222v-8c0-2.21 1.79-4 4-4h32c2.21 0 4 1.79 4 4z"/><path fill="#FBBC04" d="M44 10.222V18.222c0 .662-.256 1.3-.389 1.861L24 33.222 4.389 20.083A3.97 3.97 0 0 1 4 18.222v-8c0-2.21 1.79-4 4-4h32c2.21 0 4 1.79 4 4z"/><path fill="#EA4335" d="M43.611 20.083 24 33.222 4.389 20.083A3.97 3.97 0 0 1 4 18.222V38a4 4 0 0 0 4 4h32a4 4 0 0 0 4-4V18.222c0 .662-.256 1.3-.389 1.861z"/><path fill="#C5221F" d="M24 33.222 4.389 20.083A3.97 3.97 0 0 1 4 18.222V38a4 4 0 0 0 4 4h32a4 4 0 0 0 4-4V18.222c0 .662-.256 1.3-.389 1.861z"/></g></svg>
+                      <div className="flex flex-col text-left">
+                        <span className="text-gray-900 font-medium">Good morning! <span className="align-middle">👋</span></span>
+                        <span className="text-gray-700 text-sm">You have <span className="font-bold text-black">5 new tenders</span> in your monitoring profile</span>
                       </div>
                     </div>
-                    
-                    <div className="space-y-3">
-                      <div className="bg-green-900 p-3 rounded-lg max-w-xs">
-                        <div className="text-sm text-green-100 font-medium">🏗️ New Tender Match!</div>
-                        <div className="text-xs text-green-200 mt-1">Construction Project - $2.1M</div>
-                        <div className="text-xs text-green-300 mt-1">Deadline: 15 days</div>
-                      </div>
-                      
-                      <div className="bg-green-900 p-3 rounded-lg max-w-xs">
-                        <div className="text-sm text-green-100 font-medium">🔧 Perfect Match Found</div>
-                        <div className="text-xs text-green-200 mt-1">IT Infrastructure - $850K</div>
-                        <div className="text-xs text-green-300 mt-1">Deadline: 8 days</div>
-                      </div>
+                    {/* Mini Tender Cards */}
+                    <div className="space-y-2">
+                      {[sampleOpportunities[0], sampleOpportunities[1], sampleOpportunities[2]].map((opp) => (
+                        <div key={opp.id} className="bg-neutral-800 rounded-xl px-4 py-2 shadow border border-neutral-700 flex items-center space-x-3">
+                          <div className="flex-shrink-0">
+                            {opp.country === 'Saudi Arabia' && <SaudiFlag />}
+                            {opp.country === 'UAE' && <UAEFlag />}
+                            {opp.country === 'Bahrain' && <BahrainFlag />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-semibold text-white truncate">{opp.title}</div>
+                            <div className="text-xs text-gray-400 truncate">{opp.ministry} &middot; {opp.location}</div>
+                            <div className="text-xs text-gray-400">Contract: <span className="text-white">{opp.contractDate}</span> | Expiry: <span className="text-white">{opp.expiryDate}</span></div>
+                          </div>
+                          <div className="text-sm font-bold text-green-400 flex-shrink-0">{opp.value}</div>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                  
-                  {/* Floating Success Icons */}
+                  {/* Floating Success Icon (top left only) */}
                   <div className="absolute -top-4 -left-4 w-12 h-12 bg-green-900 rounded-full flex items-center justify-center">
                     <CheckCircle className="w-6 h-6 text-green-400" />
-                  </div>
-                  <div className="absolute -bottom-4 -right-4 w-12 h-12 bg-blue-900 rounded-full flex items-center justify-center">
-                    <Zap className="w-6 h-6 text-blue-400" />
                   </div>
                 </div>
               </div>
@@ -554,7 +514,7 @@ function App() {
           </section>
 
           {/* CTA Section */}
-          <section id="signup-section" className="py-20 bg-neutral-900">
+          <section id="signup-section" className="py-20">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               <h2 className="text-3xl font-bold text-white mb-4">
                 Join 500+ Companies Already Tracking Tenders
@@ -609,7 +569,7 @@ function App() {
           </section>
 
           {/* Footer */}
-          <footer className="bg-neutral-900 text-white py-12">
+          <footer className="py-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col md:flex-row justify-between items-center">
                 <div className="flex items-center space-x-2 mb-4 md:mb-0">

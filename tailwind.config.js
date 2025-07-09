@@ -2,7 +2,12 @@
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        'neutral-950': '#0a0a0a',
+        'blue-950': '#172554',
+      },
+    },
   },
   plugins: [],
 };
