@@ -310,8 +310,8 @@ function App() {
                 </div>
                 
                 {/* Trusted by text */}
-                <div className="text-sm text-gray-400 mb-8">
-                  Regulation, simplified.
+                <div className="text-base text-gray-400 mb-8">
+                  Financial regulations, simplified - instant, citation-backed answers.
                 </div>
                 
                 <div className="flex flex-col items-center justify-center mb-8 w-full max-w-2xl mx-auto">
